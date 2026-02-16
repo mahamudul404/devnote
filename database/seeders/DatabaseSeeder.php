@@ -2,24 +2,44 @@
 
 namespace Database\Seeders;
 
-use App\Models\User;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
+use App\Models\User;
+use Spatie\Permission\Models\Role;
+use Illuminate\Support\Facades\Hash;
 
 class DatabaseSeeder extends Seeder
 {
-    use WithoutModelEvents;
-
     /**
      * Seed the application's database.
      */
     public function run(): void
     {
-        // User::factory(10)->create();
+        // Create Roles
+        $adminRole = Role::firstOrCreate(['name' => 'Admin']);
+        $authorRole = Role::firstOrCreate(['name' => 'Author']);
+        $userRole = Role::firstOrCreate(['name' => 'User']);
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-        ]);
+        // Create Admin User
+        $admin = User::firstOrCreate(
+            ['email' => 'admin@gmail.com'],
+            [
+                'name' => 'Super Admin',
+                'password' => Hash::make('password123')
+            ]
+        );
+
+        // Assign Admin Role
+        $admin->assignRole($adminRole);
+
+        // Optional: Create Sample Author
+        $author = User::firstOrCreate(
+            ['email' => 'author@gmail.com'],
+            [
+                'name' => 'Sample Author',
+                'password' => Hash::make('password123')
+            ]
+        );
+
+        $author->assignRole($authorRole);
     }
 }
